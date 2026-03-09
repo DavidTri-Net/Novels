@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DavidTri — Penulis Novel</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #080808;
+    --cream: #f0ead8;
+    --gold: #c9a84c;
+    --gold-light: #e8d5a3;
+    --muted: #7a6e5f;
+    --card-dark: #0e0e0e;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--ink);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Cursor */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    opacity: 0.5;
+    transition: width 0.3s, height 0.3s;
+  }
+  .cursor-ring.hovered { width: 56px; height: 56px; opacity: 0.8; }
+
+  /* Noise texture */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9990;
+  }
+
+  /* ══ HERO ══ */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 4rem 2rem;
+  }
+
+  .hero-grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 0%, transparent 100%);
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(201,168,76,0.06) 0%, transparent 70%);
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative; z-index: 1;
+    text-align: center;
+    animation: heroFade 1.4s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: ''; width: 40px; height: 1px;
+    background: var(--gold); opacity: 0.4;
+  }
+
+  .hero-name {
+    font-size: clamp(5rem, 16vw, 13rem);
+    font-weight: 300;
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.15em;
+    display: inline-block;
+  }
+  .hn-david {
+    display: block;
+    font-style: italic;
+    background: linear-gradient(160deg, var(--cream) 0%, var(--gold-light) 60%, #b8860b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hn-tri {
+    display: block;
+    font-style: normal;
+    font-weight: 600;
+    color: var(--cream);
+    letter-spacing: 0.06em;
+    font-size: 0.6em;
+    margin-top: 0.08em;
+  }
+
+  .hero-tagline {
+    font-size: clamp(0.95rem, 2vw, 1.2rem);
+    font-style: italic;
+    font-weight: 300;
+    color: var(--muted);
+    margin-top: 2rem;
+  }
+
+  .hero-badge {
+    margin-top: 3rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    border: 1px solid rgba(201,168,76,0.25);
+    padding: 0.6rem 1.4rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulsedot 2s infinite; }
+
+  .hero-scroll {
+    margin-top: 5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+    animation: floatY 3s ease-in-out infinite;
+  }
+  .scroll-bar { width: 1px; height: 48px; background: linear-gradient(to bottom, var(--gold), transparent); }
+
+  /* ══ SECTIONS ══ */
+  .sw { padding: 7rem 2rem; }
+
+  .sec-head { text-align: center; margin-bottom: 5rem; }
+  .sec-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+  .sec-lbl::before, .sec-lbl::after { content: ''; width: 24px; height: 1px; background: var(--gold); opacity: 0.5; }
+  .sec-ttl {
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.1;
+  }
+  .sec-rule { width: 48px; height: 1px; background: var(--gold); margin: 1.8rem auto 0; opacity: 0.4; }
+
+  /* ══ NOVELS ══ */
+  .novels-bg { background: #060606; }
+
+  .novels-grid {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: rgba(201,168,76,0.08);
+  }
+
+  .nc {
+    position: relative;
+    background: var(--card-dark);
+    min-height: 480px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    cursor: none;
+  }
+
+  .nc-amb {
+    position: absolute; inset: 0;
+    transition: opacity 0.6s;
+    opacity: 0.65;
+  }
+  .nc:hover .nc-amb { opacity: 1; }
+
+  .a1 { background: radial-gradient(ellipse at 30% 70%, rgba(40,10,80,0.9) 0%, rgba(8,4,20,0.98) 65%), linear-gradient(135deg, #0d0520, #1a0a3a); }
+  .a2 { background: radial-gradient(ellipse at 70% 30%, rgba(80,15,10,0.9) 0%, rgba(20,4,4,0.98) 65%), linear-gradient(135deg, #200808, #3a1010); }
+  .a3 { background: radial-gradient(ellipse at 50% 75%, rgba(0,45,20,0.9) 0%, rgba(4,16,8,0.98) 65%), linear-gradient(135deg, #041008, #0a2814); }
+  .a4 { background: radial-gradient(ellipse at 30% 40%, rgba(65,44,10,0.85) 0%, rgba(16,12,4,0.98) 65%), linear-gradient(135deg, #100c04, #28200a); }
+  .a5 { background: radial-gradient(ellipse at 70% 60%, rgba(35,10,65,0.9) 0%, rgba(12,4,20,0.98) 65%), linear-gradient(135deg, #0c0414, #1e0a30); }
+  .a6 { background: radial-gradient(ellipse at 50% 20%, rgba(5,55,15,0.88) 0%, rgba(4,14,4,0.98) 65%), linear-gradient(135deg, #040c04, #0a2010); }
+
+  .nc-glyph {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    font-size: 10rem;
+    line-height: 1;
+    opacity: 0.035;
+    color: var(--gold);
+    pointer-events: none;
+    transition: opacity 0.5s, transform 0.6s cubic-bezier(0.22,1,0.36,1);
+    font-family: Georgia, serif;
+    user-select: none;
+  }
+  .nc:hover .nc-glyph { opacity: 0.065; transform: translate(-50%,-50%) scale(1.1); }
+
+  .nc-num {
+    position: absolute;
+    top: 1.8rem; right: 1.8rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    opacity: 0.4;
+    z-index: 3;
+  }
+
+  .nc::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.98) 0%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0.1) 100%);
+    z-index: 2;
+    transition: opacity 0.4s;
+  }
+  .nc:hover::before { opacity: 0.82; }
+
+  .nc-body {
+    position: relative; z-index: 3;
+    padding: 2rem;
+  }
+
+  .nc-genre {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 0.6rem;
+  }
+
+  .nc-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--cream);
+    margin-bottom: 0.25rem;
+  }
+
+  .nc-sub {
+    font-size: 0.82rem;
+    font-style: italic;
+    font-weight: 300;
+    color: var(--gold-light);
+    opacity: 0.65;
+    margin-bottom: 0.9rem;
+  }
+
+  .nc-synopsis {
+    font-size: 0.86rem;
+    font-style: italic;
+    line-height: 1.8;
+    color: var(--muted);
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.55s cubic-bezier(0.22,1,0.36,1), opacity 0.4s ease 0.05s, margin 0.4s;
+    margin-bottom: 0;
+  }
+  .nc:hover .nc-synopsis {
+    max-height: 180px;
+    opacity: 1;
+    margin-bottom: 1.4rem;
+  }
+
+  .nc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    position: relative;
+    padding-bottom: 3px;
+    transition: gap 0.3s;
+  }
+  .nc-btn::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.45s cubic-bezier(0.22,1,0.36,1);
+  }
+  .nc:hover .nc-btn::after { width: 100%; }
+  .nc-btn .arr { transition: transform 0.3s; }
+  .nc-btn:hover .arr { transform: translateX(4px); }
+
+  /* ══ ABOUT ══ */
+  .about-bg {
+    background: #040404;
+    border-top: 1px solid rgba(201,168,76,0.07);
+    border-bottom: 1px solid rgba(201,168,76,0.07);
+  }
+
+  .about-in {
+    max-width: 760px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .about-q {
+    font-size: clamp(1.25rem, 2.4vw, 1.9rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.85;
+    color: var(--cream);
+    margin-bottom: 2.5rem;
+    position: relative;
+    padding: 0 0.5rem;
+  }
+  .big-q {
+    position: absolute;
+    top: -1.5rem; left: -1.5rem;
+    font-size: 9rem;
+    line-height: 1;
+    color: var(--gold);
+    opacity: 0.07;
+    font-family: Georgia;
+    pointer-events: none;
+  }
+
+  .about-bio {
+    font-size: 1rem;
+    line-height: 2;
+    color: var(--muted);
+  }
+  .about-bio strong { color: var(--cream); font-weight: 400; }
+
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 5rem;
+    margin-top: 4.5rem;
+    flex-wrap: wrap;
+  }
+  .stat { text-align: center; }
+  .stat-n { font-size: 3.5rem; font-weight: 300; font-style: italic; color: var(--gold); line-height: 1; display: block; }
+  .stat-l { font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); margin-top: 0.6rem; display: block; }
+
+  .ornament { text-align: center; color: var(--gold); opacity: 0.18; font-size: 1.2rem; letter-spacing: 1em; margin-top: 4rem; }
+
+  /* ══ FOOTER ══ */
+  footer {
+    padding: 5rem 2rem;
+    text-align: center;
+    position: relative;
+  }
+  footer::before {
+    content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, transparent, rgba(201,168,76,0.25), transparent);
+  }
+  .ft-logo {
+    font-size: 2.5rem; font-weight: 300; font-style: italic;
+    background: linear-gradient(135deg, var(--cream), var(--gold-light));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: 1rem;
+  }
+  .ft-tag {
+    font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.3em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 2.5rem;
+  }
+  .ft-cta {
+    display: inline-flex; align-items: center; gap: 0.7rem;
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 0.9rem 2rem;
+    font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--gold); text-decoration: none;
+    transition: background 0.3s, border-color 0.3s;
+    margin-bottom: 4rem; display: inline-flex;
+  }
+  .ft-cta:hover { background: rgba(201,168,76,0.07); border-color: var(--gold); }
+  .ft-copy { font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.15em; color: var(--muted); opacity: 0.3; }
+
+  /* ══ KEYFRAMES ══ */
+  @keyframes heroFade { from { opacity:0; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes pulsedot { 0%,100% { opacity:1; } 50% { opacity:0.2; } }
+  @keyframes floatY { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+
+  .reveal { opacity:0; transform:translateY(18px); transition:opacity 0.9s cubic-bezier(0.22,1,0.36,1), transform 0.9s cubic-bezier(0.22,1,0.36,1); }
+  .reveal.in { opacity:1; transform:none; }
+
+  @media (max-width: 900px) { .novels-grid { grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 560px) {
+    .novels-grid { grid-template-columns: 1fr; }
+    .nc { min-height: 340px; }
+    .stats-row { gap: 2.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cur"></div>
+<div class="cursor-ring" id="ring"></div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Penulis Novel · Noveltoon</div>
+    <div class="hero-name">
+      <span class="hn-david">David</span>
+      <span class="hn-tri">Tri</span>
+    </div>
+    <p class="hero-tagline">Merangkai kata menjadi dunia yang tak terlupakan</p>
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      6 Novel Diterbitkan
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Lihat Karya</span>
+    <div class="scroll-bar"></div>
+  </div>
+</header>
+
+<!-- NOVELS -->
+<section class="novels-bg sw" id="novels">
+  <div class="sec-head reveal">
+    <div class="sec-lbl">Karya Tulis</div>
+    <h2 class="sec-ttl">Novel-Novel Saya</h2>
+    <div class="sec-rule"></div>
+  </div>
+
+  <div class="novels-grid">
+
+    <div class="nc reveal" style="transition-delay:.05s">
+      <div class="nc-amb a1"></div>
+      <div class="nc-glyph">黑</div>
+      <span class="nc-num">01</span>
+      <div class="nc-body">
+        <div class="nc-genre">Xianxia · Kultivasi</div>
+        <h3 class="nc-title">Hei Ying Tun Tian</h3>
+        <p class="nc-sub">Bayangan Hitam Yang Menelan Langit</p>
+        <p class="nc-synopsis">Di kehidupan sebelumnya, ia adalah monster yang ditakuti dunia dan Dao itu sendiri. Ia mencapai Law Devouring Realm, hingga Langit menghukumnya. Kini terlahir kembali dengan Void Devouring Constitution, ia tak lagi membantai secara terang-terangan. Ia membangun bayangannya sendiri.</p>
+        <a class="nc-btn" href="https://noveltoon.mobi/id/share/5875683" target="_blank" rel="noopener">Baca Sekarang <span class="arr">→</span></a>
+      </div>
+    </div>
+
+    <div class="nc reveal" style="transition-delay:.1s">
+      <div class="nc-amb a2"></div>
+      <div class="nc-glyph">天</div>
+      <span class="nc-num">02</span>
+      <div class="nc-body">
+        <div class="nc-genre">Xianxia · Epik Kosmik</div>
+        <h3 class="nc-title">Tiānmìng Chuánrén</h3>
+        <p class="nc-sub">Pewaris Takdir Langit</p>
+        <p class="nc-synopsis">"Ayahku mencuri jantung surga, dan dunia membayar harganya dengan abu." Diburu 49 Penjaga Dao dan hukum semesta, Gu Chentian harus memilih — bangkit sebagai dewa pembalas dendam, atau menjadi manusia yang menyembuhkan dunia yang retak.</p>
+        <a class="nc-btn" href="https://noveltoon.mobi/id/share/5895974" target="_blank" rel="noopener">Baca Sekarang <span class="arr">→</span></a>
+      </div>
+    </div>
+
+    <div class="nc reveal" style="transition-delay:.15s">
+      <div class="nc-amb a3"></div>
+      <div class="nc-glyph">⚙</div>
+      <span class="nc-num">03</span>
+      <div class="nc-body">
+        <div class="nc-genre">Xianxia · System Novel</div>
+        <h3 class="nc-title">System M.E.T.A</h3>
+        <p class="nc-sub">[ Ding! Host Terdeteksi ]</p>
+        <p class="nc-synopsis">Lu Fan, murid luar yang dicap "sampah abadi", tertahan di Tahap Pemurnian Qi Tingkat 1 selama tiga tahun. Hingga sebuah suara mekanis dingin bergema di jiwanya — Sistem Kultivasi Tanpa Ampun. Dari pecundang tak dianggap, ia mulai menanjak dengan cepat.</p>
+        <a class="nc-btn" href="https://noveltoon.mobi/id/share/5815983" target="_blank" rel="noopener">Baca Sekarang <span class="arr">→</span></a>
+      </div>
+    </div>
+
+    <div class="nc reveal" style="transition-delay:.2s">
+      <div class="nc-amb a4"></div>
+      <div class="nc-glyph">♦</div>
+      <span class="nc-num">04</span>
+      <div class="nc-body">
+        <div class="nc-genre">Romance · Drama Modern</div>
+        <h3 class="nc-title">Tuan CEO, Ini Anakmu!</h3>
+        <p class="nc-sub">Rahasia yang tak pernah ia sadari</p>
+        <p class="nc-synopsis">Leo Romano — CEO muda yang dingin. Olivia Stone — single mom dengan rahasia terbesar. Ketika Olivia melamar kerja di perusahaan Leo, anak kecil yang menatapnya penasaran adalah darah dagingnya sendiri. Akankah Leo memilih ambisi atau keluarga yang tak pernah ia sadari?</p>
+        <a class="nc-btn" href="https://noveltoon.mobi/id/share/5884009" target="_blank" rel="noopener">Baca Sekarang <span class="arr">→</span></a>
+      </div>
+    </div>
+
+    <div class="nc reveal" style="transition-delay:.25s">
+      <div class="nc-amb a5"></div>
+      <div class="nc-glyph">⚔</div>
+      <span class="nc-num">05</span>
+      <div class="nc-body">
+        <div class="nc-genre">Fantasy · Drama · Misteri</div>
+        <h3 class="nc-title">ARTHUR</h3>
+        <p class="nc-sub">Warisan Yang Tidak Lengkap</p>
+        <p class="nc-synopsis">Arthur tumbuh di bawah perlindungan seorang pelayan tua yang setia. Ketika ia dipaksa menghadapi dunia yang dijauhkan darinya — dibangun di atas hutang lama dan enam nama yang tak pernah disebutkan utuh — ia harus memilih: meneruskan warisan tak lengkap, atau menyerah sebelum sempat memutuskan.</p>
+        <a class="nc-btn" href="https://noveltoon.mobi/id/share/5780166" target="_blank" rel="noopener">Baca Sekarang <span class="arr">→</span></a>
+      </div>
+    </div>
+
+    <div class="nc reveal" style="transition-delay:.3s">
+      <div class="nc-amb a6"></div>
+      <div class="nc-glyph">☣</div>
+      <span class="nc-num">06</span>
+      <div class="nc-body">
+        <div class="nc-genre">Post-Apocalypse · Survival</div>
+        <h3 class="nc-title">REBOOT: Zero Day</h3>
+        <p class="nc-sub">Dunia resmi tamat hari ini</p>
+        <p class="nc-synopsis">Maret 2020 — pengangguran hobi game yang santai. Agustus 2020 — virus mutasi, zombie bangkit, dunia tamat. Januari 2021 — bukan lagi cowok cupu. Ia bertahan karena tahu "aturan main" dunia kiamat yang orang lain remehkan. Kisah survival lewat jurnal harian yang mencekam.</p>
+        <a class="nc-btn" href="https://noveltoon.mobi/id/share/5828369" target="_blank" rel="noopener">Baca Sekarang <span class="arr">→</span></a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-bg sw" id="about">
+  <div class="about-in">
+    <div class="reveal">
+      <div class="sec-lbl" style="justify-content:center;display:flex;margin-bottom:1.2rem;">Tentang Saya</div>
+      <blockquote class="about-q">
+        <span class="big-q">"</span>
+        Setiap cerita adalah jendela menuju dunia lain — tempat di mana imajinasi tak mengenal batas.
+      </blockquote>
+      <p class="about-bio">
+        Saya <strong>DavidTri</strong>, seorang penulis yang senang menjelajahi berbagai genre — dari epic xianxia kultivasi dengan dunia kosmos yang luas, drama romansa modern yang penuh emosi, hingga survival post-apocalypse yang mencekam. Setiap novel adalah petualangan baru yang saya tuangkan dengan sepenuh hati di Noveltoon.
+      </p>
+      <div class="stats-row">
+        <div class="stat"><span class="stat-n">6</span><span class="stat-l">Novel Diterbitkan</span></div>
+        <div class="stat"><span class="stat-n">3+</span><span class="stat-l">Genre Berbeda</span></div>
+        <div class="stat"><span class="stat-n">∞</span><span class="stat-l">Imajinasi</span></div>
+      </div>
+    </div>
+    <div class="ornament reveal">✦ · ✦ · ✦</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="ft-logo reveal">DavidTri</div>
+  <p class="ft-tag reveal">Penulis Novel · Noveltoon</p>
+  <a class="ft-cta reveal" href="https://noveltoon.mobi" target="_blank" rel="noopener">Kunjungi Profil Noveltoon →</a>
+  <p class="ft-copy">© 2026 DavidTri · Seluruh hak cipta dilindungi</p>
+</footer>
+
+<script>
+  // Cursor
+  const cur = document.getElementById('cur');
+  const ring = document.getElementById('ring');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => {
+    mx=e.clientX; my=e.clientY;
+    cur.style.transform=`translate(${mx}px,${my}px) translate(-50%,-50%)`;
+  });
+  (function tick(){
+    rx+=(mx-rx)*0.1; ry+=(my-ry)*0.1;
+    ring.style.transform=`translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+    requestAnimationFrame(tick);
+  })();
+  document.querySelectorAll('a,.nc').forEach(el=>{
+    el.addEventListener('mouseenter',()=>ring.classList.add('hovered'));
+    el.addEventListener('mouseleave',()=>ring.classList.remove('hovered'));
+  });
+
+  // Scroll reveal
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+  },{threshold:0.08});
+  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
